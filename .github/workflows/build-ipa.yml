@@ -15,7 +15,7 @@ jobs:
           PROJ=$(find . -maxdepth 2 -name '*.xcodeproj' | head -1)
           echo "PROJ=$PROJ"
           xcodebuild -list -project "$PROJ"
-          SCHEME=$(xcodebuild -list -project "$PROJ" | sed -n '/Schemes:/,$p' | tail -n +2 | sed 's/^ *//' | grep -vi watch | grep -vi widget | head -1)
+          SCHEME=CheryControl
           echo "SCHEME=$SCHEME"
           xcodebuild -project "$PROJ" -scheme "$SCHEME" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
       - name: Package IPA
