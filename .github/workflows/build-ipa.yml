@@ -1,0 +1,32 @@
+name: Build unsigned IPA
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: List schemes
+        run: |
+          ls
+          find . -maxdepth 2 -name '*.xcodeproj' -o -maxdepth 2 -name '*.xcworkspace' | head
+      - name: Build
+        run: |
+          PROJ=$(find . -maxdepth 2 -name '*.xcodeproj' | head -1)
+          echo "PROJ=$PROJ"
+          xcodebuild -list -project "$PROJ"
+          SCHEME=$(xcodebuild -list -project "$PROJ" | sed -n '/Schemes:/,$p' | tail -n +2 | sed 's/^ *//' | grep -vi watch | grep -vi widget | head -1)
+          echo "SCHEME=$SCHEME"
+          xcodebuild -project "$PROJ" -scheme "$SCHEME" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package IPA
+        run: |
+          APP=$(find build/Build/Products -name '*.app' -path '*Release-iphoneos*' | head -1)
+          echo "APP=$APP"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry ZhilianLiquid-unsigned.ipa Payload
+          ls -lh ZhilianLiquid-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZhilianLiquid-unsigned-ipa
+          path: ZhilianLiquid-unsigned.ipa
